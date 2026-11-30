@@ -1,3 +1,4 @@
+
 from mysql.connector import Error
 from database.connection import create_connection
 
@@ -125,8 +126,15 @@ def search_books(search_text):
             FROM Books
             LEFT JOIN Categories
                 ON Books.Category_ID = Categories.Category_ID
-            WHERE Books.Title LIKE %s
-               OR Books.Author LIKE %s
+            WHERE (
+                Books.Title LIKE %s
+                OR Books.Author LIKE %s
+            )
+            AND NOT EXISTS (
+                SELECT 1
+                FROM Test_Banks
+                WHERE Test_Banks.Book_ID = Books.Book_ID
+            )
             ORDER BY Books.Title
             LIMIT 10
         """
@@ -170,6 +178,11 @@ def get_all_books():
             FROM Books
             LEFT JOIN Categories
                 ON Books.Category_ID = Categories.Category_ID
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM Test_Banks
+                WHERE Test_Banks.Book_ID = Books.Book_ID
+            )
             ORDER BY Books.Title ASC
         """
 
@@ -200,6 +213,17 @@ def can_join_waiting_list(user_id, book_id):
     try:
         _process_expired_reservations(cursor)
         connection.commit()
+
+        # Hide Test Bank books from students
+        cursor.execute("""
+            SELECT 1
+            FROM Test_Banks
+            WHERE Book_ID = %s
+            LIMIT 1
+        """, (book_id,))
+
+        if cursor.fetchone():
+            return "not_found"
 
         cursor.execute("""
             SELECT Available_Copies
@@ -272,6 +296,11 @@ def get_most_borrowed_books():
             FROM Books
             LEFT JOIN Borrowings
                 ON Books.Book_ID = Borrowings.Book_ID
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM Test_Banks
+                WHERE Test_Banks.Book_ID = Books.Book_ID
+            )
             GROUP BY
                 Books.Book_ID,
                 Books.Title,
@@ -307,6 +336,16 @@ def add_to_favorites(user_id, book_id):
     cursor = connection.cursor()
 
     try:
+        cursor.execute("""
+            SELECT 1
+            FROM Test_Banks
+            WHERE Book_ID = %s
+            LIMIT 1
+        """, (book_id,))
+
+        if cursor.fetchone():
+            return "not_found"
+
         cursor.execute("""
             INSERT INTO Favorites (User_ID, Book_ID)
             VALUES (%s, %s)
@@ -357,6 +396,11 @@ def get_student_favorites(user_id):
             LEFT JOIN Categories
                 ON Books.Category_ID = Categories.Category_ID
             WHERE Favorites.User_ID = %s
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM Test_Banks
+                  WHERE Test_Banks.Book_ID = Books.Book_ID
+              )
             ORDER BY Books.Title ASC
         """, (user_id,))
 
@@ -419,6 +463,17 @@ def borrow_book(user_id, book_id):
     cursor = connection.cursor()
 
     try:
+        cursor.execute("""
+            SELECT 1
+            FROM Test_Banks
+            WHERE Book_ID = %s
+            LIMIT 1
+        """, (book_id,))
+
+        if cursor.fetchone():
+            connection.rollback()
+            return "not_found"
+
         _process_expired_reservations(cursor)
 
         cursor.execute("""
@@ -600,6 +655,17 @@ def join_waiting_list(user_id, book_id):
     cursor = connection.cursor()
 
     try:
+        cursor.execute("""
+            SELECT 1
+            FROM Test_Banks
+            WHERE Book_ID = %s
+            LIMIT 1
+        """, (book_id,))
+
+        if cursor.fetchone():
+            connection.rollback()
+            return "not_found"
+
         _process_expired_reservations(cursor)
 
         cursor.execute("""
@@ -836,6 +902,17 @@ def collect_waiting_book(user_id, waiting_id):
         book_id = request[0]
 
         cursor.execute("""
+            SELECT 1
+            FROM Test_Banks
+            WHERE Book_ID = %s
+            LIMIT 1
+        """, (book_id,))
+
+        if cursor.fetchone():
+            connection.rollback()
+            return "not_found"
+
+        cursor.execute("""
             SELECT Borrowing_ID
             FROM Borrowings
             WHERE User_ID = %s
@@ -944,6 +1021,11 @@ def get_random_book_by_category(category_id):
                 ON Books.Category_ID = Categories.Category_ID
             WHERE Books.Category_ID = %s
               AND Books.Available_Copies > 0
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM Test_Banks
+                  WHERE Test_Banks.Book_ID = Books.Book_ID
+              )
             ORDER BY RAND()
             LIMIT 1
         """, (category_id,))
@@ -957,3 +1039,4 @@ def get_random_book_by_category(category_id):
     finally:
         cursor.close()
         connection.close()
+

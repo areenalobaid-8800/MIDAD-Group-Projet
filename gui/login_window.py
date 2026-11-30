@@ -4,6 +4,8 @@ from tkinter import messagebox
 
 from modules.user_model import authenticate_user
 from gui.student_dashboard import open_student_dashboard
+from gui.instructor_dashboard import open_instructor_dashboard
+
 
 # =========================
 # COLORS
@@ -21,7 +23,7 @@ BORDER = "#E5EAEE"
 
 
 # =========================
-# MAIN WINDOW
+# MAIN WINDOW VARIABLES
 # =========================
 
 root = None
@@ -31,7 +33,14 @@ password_entry = None
 show_password = False
 
 
+# =========================
+# CLEAR WINDOW
+# =========================
+
 def clear_window():
+
+    root.unbind("<Return>")
+
     for widget in root.winfo_children():
         widget.destroy()
 
@@ -45,6 +54,7 @@ def open_role_selection():
     global selected_role
 
     selected_role = None
+
     clear_window()
 
     root.title("MIDAD | Welcome")
@@ -156,7 +166,11 @@ def open_role_selection():
             bg=WHITE,
             cursor="hand2"
         )
-        title_label.pack(anchor="w", padx=20, pady=(8, 3))
+        title_label.pack(
+            anchor="w",
+            padx=20,
+            pady=(8, 3)
+        )
 
         description_label = tk.Label(
             card,
@@ -166,7 +180,11 @@ def open_role_selection():
             bg=WHITE,
             cursor="hand2"
         )
-        description_label.pack(anchor="w", padx=20, pady=(0, 8))
+        description_label.pack(
+            anchor="w",
+            padx=20,
+            pady=(0, 8)
+        )
 
         def select_role(selected, event=None):
             open_login_page(selected)
@@ -329,7 +347,10 @@ def open_login_page(role):
         highlightcolor=TEAL,
         width=38
     )
-    email_entry.pack(ipady=12, pady=(0, 22))
+    email_entry.pack(
+        ipady=12,
+        pady=(0, 22)
+    )
 
     # Password
     tk.Label(
@@ -346,7 +367,10 @@ def open_login_page(role):
         highlightbackground=BORDER,
         highlightthickness=1
     )
-    password_frame.pack(fill="x", pady=(0, 10))
+    password_frame.pack(
+        fill="x",
+        pady=(0, 10)
+    )
 
     password_entry = tk.Entry(
         password_frame,
@@ -374,7 +398,10 @@ def open_login_page(role):
         cursor="hand2",
         command=toggle_password
     )
-    show_button.pack(side="right", padx=10)
+    show_button.pack(
+        side="right",
+        padx=10
+    )
 
     # Sign In button
     sign_in_button = tk.Button(
@@ -419,7 +446,11 @@ def open_login_page(role):
 
     email_entry.focus_set()
 
-    root.bind("<Return>", lambda event: login())
+    # Press Enter to login
+    root.bind(
+        "<Return>",
+        lambda event: login()
+    )
 
 
 # =========================
@@ -448,6 +479,7 @@ def login():
     password = password_entry.get()
 
     if not email or not password:
+
         messagebox.showwarning(
             "Missing Information",
             "Please enter your email address and password."
@@ -457,6 +489,7 @@ def login():
     user = authenticate_user(email, password)
 
     if user is None:
+
         messagebox.showerror(
             "Login Failed",
             "Invalid email address or password."
@@ -481,14 +514,15 @@ def login():
 
         root.unbind("<Return>")
         root.destroy()
+
         open_student_dashboard(user)
 
     elif selected_role == "Instructor":
 
-        messagebox.showinfo(
-            "Coming Soon",
-            "Instructor Dashboard is coming soon."
-        )
+        root.unbind("<Return>")
+        root.destroy()
+
+        open_instructor_dashboard(user)
 
     elif selected_role == "Administrator":
 
@@ -507,6 +541,7 @@ def open_login_window():
     global root
 
     root = tk.Tk()
+
     root.geometry("1100x700")
     root.minsize(900, 650)
 
