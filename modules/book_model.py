@@ -488,7 +488,19 @@ def borrow_book(user_id, book_id):
         if book is None or book[0] <= 0:
             connection.rollback()
             return "unavailable"
+        cursor.execute("""
+            SELECT Borrowing_ID
+            FROM Borrowings
+            WHERE User_ID = %s
+              AND Book_ID = %s
+              AND Status = 'Borrowed'
+            LIMIT 1
+            FOR UPDATE
+        """, (user_id, book_id))
 
+        if cursor.fetchone():
+            connection.rollback()
+            return "already_borrowed"
         cursor.execute("""
             UPDATE Books
             SET Available_Copies = Available_Copies - 1

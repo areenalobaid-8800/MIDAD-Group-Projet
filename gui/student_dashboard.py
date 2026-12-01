@@ -37,8 +37,17 @@ BORDER = "#E1E7ED"
 
 def open_student_dashboard(user):
 
+    role = user.get("Role")
+
+    if role not in ("Student", "Instructor"):
+        messagebox.showerror(
+            "Access Denied",
+            "You are not authorized to access this dashboard."
+        )
+        return
+
     root = tk.Tk()
-    root.title("MIDAD | Student Dashboard")
+    root.title(f"MIDAD | {role} Dashboard")
     root.geometry("1200x780")
     root.minsize(1050, 700)
     root.configure(bg=BACKGROUND)
@@ -404,7 +413,12 @@ def open_student_dashboard(user):
 
             elif mystery_page is not None:
                 show_mystery_borrow()
+        elif borrow_result == "already_borrowed":
 
+            messagebox.showwarning(
+                "Already Borrowed",
+                "You already have this book. Please return it before borrowing it again."
+            )
         elif borrow_result == "unavailable":
 
             messagebox.showwarning(
@@ -2020,6 +2034,18 @@ def open_student_dashboard(user):
         elif page_name == "Explore Books":
             show_explore_books()
 
+        elif page_name == "Test Banks":
+            if role == "Instructor":
+                messagebox.showinfo(
+                    "Test Banks",
+                    "Test Banks module is under development."
+                )
+            else:
+                messagebox.showerror(
+                    "Access Denied",
+                    "Only instructors can access Test Banks."
+                )
+
     # ================= SIDEBAR NAVIGATION =================
 
     navigation = [
@@ -2030,7 +2056,10 @@ def open_student_dashboard(user):
         ("♡", "My Favorites"),
         ("✦", "You May Like"),
         ("?", "Mystery Borrow")
-    ]
+     ]
+
+    if role == "Instructor":
+        navigation.append(("▤", "Test Banks"))
 
     for icon, name in navigation:
 
@@ -2259,7 +2288,8 @@ if __name__ == "__main__":
 
     demo_user = {
         "User_ID": 1,
-        "Name": "Student 01"
+        "Name": "Student 01",
+        "Role": "Student"
     }
 
     open_student_dashboard(demo_user)
