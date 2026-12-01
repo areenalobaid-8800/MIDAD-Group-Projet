@@ -5,7 +5,7 @@ from tkinter import messagebox
 from modules.user_model import authenticate_user
 from gui.student_dashboard import open_student_dashboard
 from gui.instructor_dashboard import open_instructor_dashboard
-
+from gui.admin_dashboard import open_admin_dashboard
 
 # =========================
 # COLORS
@@ -526,10 +526,10 @@ def login():
 
     elif selected_role == "Administrator":
 
-        messagebox.showinfo(
-            "Coming Soon",
-            "Administrator Dashboard is coming soon."
-        )
+        root.unbind("<Return>")
+        root.destroy()
+
+        open_admin_dashboard(user)
 
 
 # =========================
