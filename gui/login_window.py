@@ -1,10 +1,8 @@
-
 import tkinter as tk
 from tkinter import messagebox
+from importlib import import_module
 
 from modules.user_model import authenticate_user
-from gui.student_dashboard import open_student_dashboard
-from gui.instructor_dashboard import open_instructor_dashboard
 
 
 # =========================
@@ -28,9 +26,48 @@ BORDER = "#E5EAEE"
 
 root = None
 selected_role = None
+
 email_entry = None
 password_entry = None
+
+show_button = None
+sign_in_button = None
+
 show_password = False
+login_in_progress = False
+
+
+# =========================
+# VALID ROLES
+# =========================
+
+VALID_ROLES = (
+    "Student",
+    "Instructor",
+    "Administrator"
+)
+
+
+# =========================
+# DASHBOARD CONFIGURATION
+# =========================
+
+DASHBOARDS = {
+    "Student": (
+        "gui.student_dashboard",
+        "open_student_dashboard"
+    ),
+
+    "Instructor": (
+        "gui.instructor_dashboard",
+        "open_instructor_dashboard"
+    ),
+
+    "Administrator": (
+        "gui.admin_dashboard",
+        "open_admin_dashboard"
+    )
+}
 
 
 # =========================
@@ -52,8 +89,20 @@ def clear_window():
 def open_role_selection():
 
     global selected_role
+    global email_entry, password_entry
+    global show_button, sign_in_button
+    global show_password, login_in_progress
 
     selected_role = None
+
+    email_entry = None
+    password_entry = None
+
+    show_button = None
+    sign_in_button = None
+
+    show_password = False
+    login_in_progress = False
 
     clear_window()
 
@@ -63,16 +112,30 @@ def open_role_selection():
     root.configure(bg=BACKGROUND)
 
     # Main container
-    main_frame = tk.Frame(root, bg=BACKGROUND)
-    main_frame.pack(fill="both", expand=True)
+
+    main_frame = tk.Frame(
+        root,
+        bg=BACKGROUND
+    )
+
+    main_frame.pack(
+        fill="both",
+        expand=True
+    )
 
     # Left branding section
+
     left_frame = tk.Frame(
         main_frame,
         bg=NAVY,
         width=400
     )
-    left_frame.pack(side="left", fill="both")
+
+    left_frame.pack(
+        side="left",
+        fill="both"
+    )
+
     left_frame.pack_propagate(False)
 
     tk.Label(
@@ -108,10 +171,12 @@ def open_role_selection():
     ).pack()
 
     # Right section
+
     right_frame = tk.Frame(
         main_frame,
         bg=BACKGROUND
     )
+
     right_frame.pack(
         side="right",
         fill="both",
@@ -135,10 +200,25 @@ def open_role_selection():
     ).pack(pady=(0, 35))
 
     # Role cards
+
     roles = [
-        ("ADMIN", "Manage the library system", "Administrator"),
-        ("STUDENT", "Explore and borrow books", "Student"),
-        ("INSTRUCTOR", "Access instructor services", "Instructor")
+        (
+            "ADMIN",
+            "Manage the library system",
+            "Administrator"
+        ),
+
+        (
+            "STUDENT",
+            "Explore and borrow books",
+            "Student"
+        ),
+
+        (
+            "INSTRUCTOR",
+            "Access instructor services",
+            "Instructor"
+        )
     ]
 
     for title, description, role in roles:
@@ -166,6 +246,7 @@ def open_role_selection():
             bg=WHITE,
             cursor="hand2"
         )
+
         title_label.pack(
             anchor="w",
             padx=20,
@@ -180,37 +261,39 @@ def open_role_selection():
             bg=WHITE,
             cursor="hand2"
         )
+
         description_label.pack(
             anchor="w",
             padx=20,
             pady=(0, 8)
         )
 
-        def select_role(selected, event=None):
-            open_login_page(selected)
-
         card.bind(
             "<Button-1>",
-            lambda event, r=role: select_role(r)
+            lambda event, r=role: open_login_page(r)
         )
 
         title_label.bind(
             "<Button-1>",
-            lambda event, r=role: select_role(r)
+            lambda event, r=role: open_login_page(r)
         )
 
         description_label.bind(
             "<Button-1>",
-            lambda event, r=role: select_role(r)
+            lambda event, r=role: open_login_page(r)
         )
 
+        # Hover effects
+
         def on_enter(event, c=card):
+
             c.configure(
                 highlightbackground=TEAL,
                 highlightthickness=2
             )
 
         def on_leave(event, c=card):
+
             c.configure(
                 highlightbackground=BORDER,
                 highlightthickness=1
@@ -219,13 +302,18 @@ def open_role_selection():
         card.bind("<Enter>", on_enter)
         card.bind("<Leave>", on_leave)
 
+    # Footer
+
     tk.Label(
         right_frame,
         text="© MIDAD - Smart University Library",
         font=("Arial", 9),
         fg=GRAY,
         bg=BACKGROUND
-    ).pack(side="bottom", pady=25)
+    ).pack(
+        side="bottom",
+        pady=25
+    )
 
 
 # =========================
@@ -236,10 +324,24 @@ def open_login_page(role):
 
     global selected_role
     global email_entry, password_entry
-    global show_password
+    global show_button, sign_in_button
+    global show_password, login_in_progress
+
+    # Validate selected role
+
+    if role not in VALID_ROLES:
+
+        messagebox.showerror(
+            "Invalid Account Type",
+            "Please select a valid account type.",
+            parent=root
+        )
+
+        return
 
     selected_role = role
     show_password = False
+    login_in_progress = False
 
     clear_window()
 
@@ -248,16 +350,30 @@ def open_login_page(role):
     root.configure(bg=BACKGROUND)
 
     # Main container
-    main_frame = tk.Frame(root, bg=BACKGROUND)
-    main_frame.pack(fill="both", expand=True)
+
+    main_frame = tk.Frame(
+        root,
+        bg=BACKGROUND
+    )
+
+    main_frame.pack(
+        fill="both",
+        expand=True
+    )
 
     # Branding section
+
     left_frame = tk.Frame(
         main_frame,
         bg=NAVY,
         width=400
     )
-    left_frame.pack(side="left", fill="both")
+
+    left_frame.pack(
+        side="left",
+        fill="both"
+    )
+
     left_frame.pack_propagate(False)
 
     tk.Label(
@@ -293,10 +409,12 @@ def open_login_page(role):
     ).pack()
 
     # Right section
+
     right_frame = tk.Frame(
         main_frame,
         bg=BACKGROUND
     )
+
     right_frame.pack(
         side="right",
         fill="both",
@@ -320,21 +438,29 @@ def open_login_page(role):
     ).pack(pady=(0, 35))
 
     # Login form
+
     form_frame = tk.Frame(
         right_frame,
         bg=BACKGROUND,
         width=380
     )
+
     form_frame.pack()
 
-    # Email
+    # Email label
+
     tk.Label(
         form_frame,
         text="Email Address",
         font=("Arial", 10, "bold"),
         fg=TEXT,
         bg=BACKGROUND
-    ).pack(anchor="w", pady=(0, 8))
+    ).pack(
+        anchor="w",
+        pady=(0, 8)
+    )
+
+    # Email entry
 
     email_entry = tk.Entry(
         form_frame,
@@ -347,19 +473,26 @@ def open_login_page(role):
         highlightcolor=TEAL,
         width=38
     )
+
     email_entry.pack(
         ipady=12,
         pady=(0, 22)
     )
 
-    # Password
+    # Password label
+
     tk.Label(
         form_frame,
         text="Password",
         font=("Arial", 10, "bold"),
         fg=TEXT,
         bg=BACKGROUND
-    ).pack(anchor="w", pady=(0, 8))
+    ).pack(
+        anchor="w",
+        pady=(0, 8)
+    )
+
+    # Password container
 
     password_frame = tk.Frame(
         form_frame,
@@ -367,10 +500,13 @@ def open_login_page(role):
         highlightbackground=BORDER,
         highlightthickness=1
     )
+
     password_frame.pack(
         fill="x",
         pady=(0, 10)
     )
+
+    # Password entry
 
     password_entry = tk.Entry(
         password_frame,
@@ -380,6 +516,7 @@ def open_login_page(role):
         relief="flat",
         show="*"
     )
+
     password_entry.pack(
         side="left",
         fill="x",
@@ -388,22 +525,27 @@ def open_login_page(role):
         ipady=10
     )
 
+    # Show / Hide password button
+
     show_button = tk.Button(
         password_frame,
         text="Show",
         font=("Arial", 9),
         fg=TEAL,
         bg=WHITE,
+        activebackground=WHITE,
         relief="flat",
         cursor="hand2",
         command=toggle_password
     )
+
     show_button.pack(
         side="right",
         padx=10
     )
 
     # Sign In button
+
     sign_in_button = tk.Button(
         form_frame,
         text="SIGN IN",
@@ -416,6 +558,7 @@ def open_login_page(role):
         cursor="hand2",
         command=login
     )
+
     sign_in_button.pack(
         fill="x",
         ipady=12,
@@ -423,9 +566,10 @@ def open_login_page(role):
     )
 
     # Back button
+
     back_button = tk.Button(
         right_frame,
-        text="← Back to account selection",
+        text="Back to account selection",
         font=("Arial", 10),
         fg=TEAL,
         bg=BACKGROUND,
@@ -434,7 +578,10 @@ def open_login_page(role):
         cursor="hand2",
         command=open_role_selection
     )
+
     back_button.pack(pady=10)
+
+    # Footer
 
     tk.Label(
         right_frame,
@@ -442,11 +589,17 @@ def open_login_page(role):
         font=("Arial", 9),
         fg=GRAY,
         bg=BACKGROUND
-    ).pack(side="bottom", pady=20)
+    ).pack(
+        side="bottom",
+        pady=20
+    )
+
+    # Focus on email field
 
     email_entry.focus_set()
 
     # Press Enter to login
+
     root.bind(
         "<Return>",
         lambda event: login()
@@ -461,12 +614,58 @@ def toggle_password():
 
     global show_password
 
+    if password_entry is None or show_button is None:
+        return
+
     show_password = not show_password
 
     if show_password:
+
         password_entry.config(show="")
+
+        show_button.config(
+            text="Hide"
+        )
+
     else:
+
         password_entry.config(show="*")
+
+        show_button.config(
+            text="Show"
+        )
+
+
+# =========================
+# LOAD DASHBOARD
+# =========================
+
+def load_dashboard(role):
+
+    if role not in DASHBOARDS:
+
+        raise ValueError(
+            "Invalid dashboard role."
+        )
+
+    module_name, function_name = DASHBOARDS[role]
+
+    dashboard_module = import_module(
+        module_name
+    )
+
+    dashboard_function = getattr(
+        dashboard_module,
+        function_name
+    )
+
+    if not callable(dashboard_function):
+
+        raise TypeError(
+            "Dashboard function is not callable."
+        )
+
+    return dashboard_function
 
 
 # =========================
@@ -475,61 +674,287 @@ def toggle_password():
 
 def login():
 
+    global login_in_progress
+    global root
+
+    # Prevent repeated login attempts
+
+    if login_in_progress:
+        return
+
+    # Validate selected role
+
+    if selected_role not in VALID_ROLES:
+
+        messagebox.showerror(
+            "Invalid Account Type",
+            "Please select a valid account type.",
+            parent=root
+        )
+
+        open_role_selection()
+
+        return
+
+    # Validate login fields
+
+    if email_entry is None or password_entry is None:
+        return
+
     email = email_entry.get().strip()
+
     password = password_entry.get()
 
-    if not email or not password:
+    # Check empty fields
+
+    if not email or not password.strip():
 
         messagebox.showwarning(
             "Missing Information",
-            "Please enter your email address and password."
+            "Please enter your email address and password.",
+            parent=root
         )
+
+        if not email:
+            email_entry.focus_set()
+
+        else:
+            password_entry.focus_set()
+
         return
 
-    user = authenticate_user(email, password)
+    # Validate email length
 
-    if user is None:
+    if len(email) > 100:
 
-        messagebox.showerror(
-            "Login Failed",
-            "Invalid email address or password."
+        messagebox.showwarning(
+            "Invalid Email",
+            "Email address is too long.",
+            parent=root
         )
+
+        email_entry.focus_set()
+
         return
 
-    # Verify selected role against database role
-    if user["Role"] != selected_role:
+    # Validate password length
 
-        messagebox.showerror(
-            "Access Denied",
-            f"This account is not registered as {selected_role}."
+    if len(password.encode("utf-8")) > 72:
+
+        messagebox.showwarning(
+            "Invalid Password",
+            "Password is too long.",
+            parent=root
         )
+
+        password_entry.focus_set()
+
         return
 
-    messagebox.showinfo(
-        "Login Successful",
-        f"Welcome, {user['Name']}!"
-    )
+    # Disable repeated login attempts
 
-    if selected_role == "Student":
+    login_in_progress = True
 
-        root.unbind("<Return>")
-        root.destroy()
+    login_root = root
+    login_button = sign_in_button
 
-        open_student_dashboard(user)
+    if login_button is not None:
 
-    elif selected_role == "Instructor":
+        login_button.config(
+            state="disabled",
+            text="SIGNING IN..."
+        )
 
-        root.unbind("<Return>")
-        root.destroy()
+    login_root.update_idletasks()
 
-        open_instructor_dashboard(user)
+    try:
 
-    elif selected_role == "Administrator":
+        # Authenticate user
+
+        user = authenticate_user(
+            email,
+            password
+        )
+
+        # Invalid credentials
+
+        if user is None:
+
+            messagebox.showerror(
+                "Login Failed",
+                "Unable to sign in. Please check your "
+                "credentials and try again.",
+                parent=login_root
+            )
+
+            password_entry.delete(0, tk.END)
+
+            password_entry.focus_set()
+
+            return
+
+        # Validate returned user information
+
+        required_fields = (
+            "User_ID",
+            "Name",
+            "Email",
+            "Role"
+        )
+
+        if not isinstance(user, dict) or not all(
+            field in user for field in required_fields
+        ):
+
+            messagebox.showerror(
+                "Login Error",
+                "Invalid account information.",
+                parent=login_root
+            )
+
+            return
+
+        # Validate database role
+
+        if user["Role"] not in VALID_ROLES:
+
+            messagebox.showerror(
+                "Access Denied",
+                "Your account has an invalid role.",
+                parent=login_root
+            )
+
+            return
+
+        # Verify selected role against database role
+
+        if user["Role"] != selected_role:
+
+            messagebox.showerror(
+                "Access Denied",
+                f"This account is not registered as "
+                f"{selected_role}.",
+                parent=login_root
+            )
+
+            password_entry.delete(0, tk.END)
+
+            password_entry.focus_set()
+
+            return
+
+        # Load the appropriate dashboard
+
+        try:
+
+            dashboard_function = load_dashboard(
+                user["Role"]
+            )
+
+        except (ImportError, AttributeError, TypeError) as e:
+
+            print("Dashboard loading error:", e)
+
+            messagebox.showerror(
+                "Dashboard Unavailable",
+                "The requested dashboard is currently "
+                "unavailable.",
+                parent=login_root
+            )
+
+            return
+
+        # Successful login
 
         messagebox.showinfo(
-            "Coming Soon",
-            "Administrator Dashboard is coming soon."
+            "Login Successful",
+            f"Welcome, {user['Name']}!",
+            parent=login_root
         )
+
+        # Clear password before leaving login page
+
+        password_entry.delete(0, tk.END)
+
+        # Remove Enter key binding
+
+        login_root.unbind("<Return>")
+
+        # Close login window
+
+        login_root.destroy()
+
+        root = None
+
+        # Open the appropriate dashboard
+
+        try:
+
+            dashboard_function(user)
+
+        except Exception as e:
+
+            print("Dashboard opening error:", e)
+
+            # Restore login window if dashboard fails
+
+            if root is None:
+
+                root = tk.Tk()
+
+                root.geometry("1100x700")
+
+                root.minsize(900, 650)
+
+                open_role_selection()
+
+                messagebox.showerror(
+                    "Dashboard Error",
+                    "Unable to open the dashboard. "
+                    "Please try again.",
+                    parent=root
+                )
+
+                root.mainloop()
+
+    except Exception as e:
+
+        print("Unexpected login error:", e)
+
+        try:
+
+            if login_root.winfo_exists():
+
+                messagebox.showerror(
+                    "System Error",
+                    "An unexpected error occurred. "
+                    "Please try again.",
+                    parent=login_root
+                )
+
+        except tk.TclError:
+            pass
+
+    finally:
+
+        login_in_progress = False
+
+        # Restore Sign In button if login window still exists
+
+        try:
+
+            if (
+                login_button is not None
+                and login_button.winfo_exists()
+            ):
+
+                login_button.config(
+                    state="normal",
+                    text="SIGN IN"
+                )
+
+        except tk.TclError:
+            pass
 
 
 # =========================
@@ -542,8 +967,13 @@ def open_login_window():
 
     root = tk.Tk()
 
+    root.title("MIDAD | Welcome")
+
     root.geometry("1100x700")
+
     root.minsize(900, 650)
+
+    root.configure(bg=BACKGROUND)
 
     open_role_selection()
 
@@ -551,4 +981,5 @@ def open_login_window():
 
 
 if __name__ == "__main__":
+
     open_login_window()
