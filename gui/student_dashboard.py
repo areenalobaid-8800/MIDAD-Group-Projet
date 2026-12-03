@@ -19,7 +19,7 @@ from modules.book_model import (
     get_book_categories,
     get_random_book_by_category
 )
-from gui.test_banks import open_test_banks
+from gui.instructor_services import open_instructor_services
 
 # ================= COLORS =================
 
@@ -2036,7 +2036,7 @@ def open_student_dashboard(user):
 
         elif page_name == "Test Banks":
             if role == "Instructor":
-               open_test_banks(user)
+               open_instructor_services(None, user)
 
             else:
                 messagebox.showerror(

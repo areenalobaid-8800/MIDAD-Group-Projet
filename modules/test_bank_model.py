@@ -18,6 +18,9 @@ def can_view_test_banks(user):
     """Verify role inside model logic."""
     return isinstance(user, dict) and user.get("Role") in ALLOWED_VIEW_ROLES
 
+def can_access_test_banks(user):
+    """Backward-compatible wrapper for test bank access checks."""
+    return can_view_test_banks(user)
 
 def can_manage_all_test_banks(user):
     """Instructors and Administrators can view all academic Test Banks."""
