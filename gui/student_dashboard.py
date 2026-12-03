@@ -19,7 +19,7 @@ from modules.book_model import (
     get_book_categories,
     get_random_book_by_category
 )
-
+from gui.test_banks import open_test_banks
 
 # ================= COLORS =================
 
@@ -2036,10 +2036,8 @@ def open_student_dashboard(user):
 
         elif page_name == "Test Banks":
             if role == "Instructor":
-                messagebox.showinfo(
-                    "Test Banks",
-                    "Test Banks module is under development."
-                )
+               open_test_banks(user)
+
             else:
                 messagebox.showerror(
                     "Access Denied",
